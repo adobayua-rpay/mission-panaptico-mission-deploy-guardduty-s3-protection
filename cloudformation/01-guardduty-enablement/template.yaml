@@ -1,0 +1,31 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Enables or disables GuardDuty S3 Protection for a given GuardDuty Detector.
+  This template is designed for idempotent deployments across multiple environments (Pilot, Prod).
+
+Parameters:
+  DetectorId:
+    Type: String
+    Description: The ID of the GuardDuty Detector to modify.
+  EnableS3Protection:
+    Type: String
+    Description: Set to 'ENABLED' to turn on S3 Protection, 'DISABLED' to turn it off.
+    AllowedValues: [ENABLED, DISABLED]
+    Default: ENABLED
+
+Resources:
+  GuardDutyDetectorS3Protection:
+    Type: AWS::GuardDuty::Detector
+    Properties:
+      Enable: true
+      DataSources:
+        S3Logs:
+          Enable: !Equals [!Ref EnableS3Protection, 'ENABLED']
+
+Outputs:
+  DetectorId:
+    Description: The ID of the modified GuardDuty Detector.
+    Value: !Ref GuardDutyDetectorS3Protection
+  S3ProtectionStatus:
+    Description: The current status of S3 Protection.
+    Value: !Ref EnableS3Protection

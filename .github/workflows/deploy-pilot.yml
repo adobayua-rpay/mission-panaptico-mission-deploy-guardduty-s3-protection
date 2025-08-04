@@ -1,0 +1,30 @@
+name: 'Deploy to Pilot'
+
+on:
+  push:
+    branches:
+      - pilot
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: 'Configure AWS Credentials'
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: arn:aws:iam::PILOT_ACCOUNT_ID:role/GitHubActionDeployRole
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: 'Deploy GuardDuty Enablement Stack'
+        uses: aws-actions/aws-cloudformation-github-deploy@v1
+        with:
+          name: guardduty-s3-protection-enablement
+          template: cloudformation/01-guardduty-enablement/template.yaml
+          parameter-overrides: >-
+            DetectorId=${{ vars.PILOT_GUARDDUTY_DETECTOR_ID }},
+            EnableS3Protection=ENABLED
+          no-fail-on-empty-changeset: '1'
